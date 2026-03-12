@@ -78,7 +78,15 @@ def project_points(
 
 def unproject_points(points2D, depth, camera: pycolmap.Camera):
     """Unprojects 2D image points to 3D camera coordinates."""
-    fx, fy, cx, cy = camera.params
+    
+    if camera.model == pycolmap.CameraModelId.SIMPLE_PINHOLE:
+        fx, cx, cy = camera.params
+        fy = fx
+    elif camera.model == pycolmap.CameraModelId.PINHOLE:
+        fx, fy, cx, cy = camera.params
+    else:
+        raise ValueError(f"Unsupported camera model: {camera.model}")
+
     u, v = points2D[:, 0], points2D[:, 1]
     x_normalized = (u - cx) / fx
     y_normalized = (v - cy) / fy
